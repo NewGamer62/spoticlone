@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:spoticlone/data/audio/youtube_audio_resolver.dart';
 import 'package:spoticlone/data/local/storage_service.dart';
 import 'package:spoticlone/domain/models/playlist.dart';
 import 'package:spoticlone/domain/models/track.dart';
@@ -114,20 +115,34 @@ void main() {
       expect(playlists.first.tracks.length, equals(1));
     });
 
-    test('LocalStorageService parses sorted_3LZ6AHR7Tj5DkLweLBJ61m.json without errors', () async {
-      final file = File('sorted_3LZ6AHR7Tj5DkLweLBJ61m.json');
-      if (await file.exists()) {
-        final content = await file.readAsString();
-        final storage = LocalStorageService();
-        final playlists = await storage.importPlaylistsJson(content);
+    test('LocalStorageService parses anonymized sorted tracks fixture without errors', () async {
+      final file = File('test/fixtures/sample_sorted_tracks.json');
+      expect(await file.exists(), isTrue);
 
-        expect(playlists.length, equals(1));
-        final pl = playlists.first;
-        expect(pl.tracks.length, greaterThan(10));
-        expect(pl.tracks.first.title, equals('Intro'));
-        expect(pl.tracks.first.artist, equals('Josman'));
-        expect(pl.tracks.first.id, equals('6qvyN6NTUpdfOJRYjtSSd7'));
-      }
+      final content = await file.readAsString();
+      final storage = LocalStorageService();
+      final playlists = await storage.importPlaylistsJson(content);
+
+      expect(playlists.length, equals(1));
+      final pl = playlists.first;
+      expect(pl.tracks.length, equals(3));
+      expect(pl.tracks.first.title, equals('Sample Track One'));
+      expect(pl.tracks.first.artist, equals('Mock Artist A'));
+      expect(pl.tracks.first.id, equals('mockTrackId00000000001'));
+    });
+
+    test('YoutubeAudioResolver extracts videoId directly from yt- prefixed track IDs', () {
+      const ytTrack = Track(
+        id: 'yt-dQw4w9WgXcQ',
+        title: 'Test Video',
+        artist: 'Test Channel',
+        album: 'YouTube Music',
+        duration: Duration(minutes: 3),
+        coverUrl: '',
+      );
+
+      final extracted = YoutubeAudioResolver.extractVideoId(ytTrack);
+      expect(extracted?.value, equals('dQw4w9WgXcQ'));
     });
 
     test('LocalStorageService imports single track JSON and auto-wraps into playlist', () async {
