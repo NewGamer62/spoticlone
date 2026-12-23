@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_colors.dart';
 import '../../domain/models/playlist.dart';
@@ -105,7 +105,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    'Collez le lien de votre playlist publique depuis Spotify, YouTube / YouTube Music ou Deezer. Détection 100% automatique et sans inscription.',
+                    'Collez le lien de votre playlist publique depuis Spotify, YouTube / YouTube Music ou Deezer. DÃ©tection 100% automatique et sans inscription.',
                     style: TextStyle(color: AppColors.textMuted, fontSize: 13),
                   ),
                   Container(
@@ -123,7 +123,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                         SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            'Note : L\'import 1-clic Spotify sans clés API est limité à 100 titres par les serveurs de Spotify. Pour des playlists plus grandes (> 100 titres), renseignez vos clés API Spotify Developer ci-dessous, ou importez depuis Deezer, YouTube ou un fichier JSON.',
+                            'Note : L\'import 1-clic Spotify sans clÃ©s API est limitÃ© Ã  100 titres par les serveurs de Spotify. Pour des playlists plus grandes (> 100 titres), renseignez vos clÃ©s API Spotify Developer ci-dessous, ou importez depuis Deezer, YouTube ou un fichier JSON.',
                             style: TextStyle(color: AppColors.textMuted, fontSize: 11.5, height: 1.3),
                           ),
                         ),
@@ -159,7 +159,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                             color: AppColors.textMuted,
                           ),
                           const Text(
-                            'Options avancées (Clés API Spotify Developer)',
+                            'Options avancÃ©es (ClÃ©s API Spotify Developer)',
                             style: TextStyle(color: AppColors.textMuted, fontSize: 12),
                           ),
                         ],
@@ -254,7 +254,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                           ref.read(navigationProvider.notifier).openPlaylist(importedPl);
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
-                              content: Text('Playlist "${importedPl.title}" importée (${importedPl.tracks.length} titres) !'),
+                              content: Text('Playlist "${importedPl.title}" importÃ©e (${importedPl.tracks.length} titres) !'),
                               backgroundColor: AppColors.surfaceHighlight,
                             ),
                           );
@@ -513,7 +513,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                       ),
                     ),
                     subtitle: Text(
-                      'Playlist • ${pl.tracks.length} tracks',
+                      'Playlist â€¢ ${pl.tracks.length} tracks',
                       style: const TextStyle(color: AppColors.textMuted, fontSize: 13),
                     ),
                     trailing: pl.isCustom
