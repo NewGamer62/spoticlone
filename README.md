@@ -5,9 +5,8 @@
 [![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Android-black?logo=windows&logoColor=white)](https://github.com/NewGamer62/spoticlone)
 [![License: MIT](https://img.shields.io/badge/License-MIT-1DB954.svg)](LICENSE)
 [![CI](https://github.com/NewGamer62/spoticlone/actions/workflows/ci.yml/badge.svg)](https://github.com/NewGamer62/spoticlone/actions/workflows/ci.yml)
-[![Clean--Room](https://img.shields.io/badge/Clean--Room-Verified-success.svg)]()
 
-> **SpotiClone** est un lecteur de musique multiplateforme open-source pour Windows et Android, conçu selon une méthodologie clean-room stricte. Il offre une expérience audio fluide et réactive sans publicité, sans DRM et sans compte payant obligatoire.
+> **SpotiClone** est un lecteur de musique multiplateforme open-source pour Windows et Android. Il offre une expérience audio fluide et réactive sans publicité, sans DRM et sans compte payant obligatoire.
 
 ---
 
@@ -25,7 +24,7 @@
 
 Spotify Premium restreint l'écoute hors-ligne, impose un chiffrement DRM propriétaire et enferme les utilisateurs dans un écosystème fermé.
 **SpotiClone** résout ces contraintes :
-- 🎧 **Streaming illimité & gratuit** : Extraction dynamique des flux audio haute fidélité (320 kbps) sans coupure publicitaire.
+- 🎧 **Streaming illimité & gratuit** : Extraction dynamique des flux audio (AAC/MP4) sans coupure publicitaire.
 - 📱💻 **Multiplateforme adaptatif 100% natif** : Un seul codebase Flutter pour Windows (Win32/C++) et Android, optimisé pour 60/120 FPS.
 - 🗄️ **Local-First & Souveraineté des données** : Favoris, playlists personnalisées et historique stockés localement sur votre appareil sans compte requis.
 - 🎤 **Paroles synchronisées en direct** : Visualisation karaoké dynamique (format LRC) avec navigation instantanée au clic sur les versets.
@@ -41,8 +40,7 @@ Spotify Premium restreint l'écoute hors-ligne, impose un chiffrement DRM propri
 | **State Management** | [Flutter Riverpod 3](https://riverpod.dev) | Architecture découplée, réactive, sans boilerplate et hautement testable. |
 | **Moteur Audio** | `just_audio` & `audio_session` | Faible latence, gestion des interruptions et contrôles multimédia système. |
 | **Flux & Extraction** | `youtube_explode_dart` | Recherche audio mondiale et streaming libre sans clé API propriétaire. |
-| **Stockage Local** | JSON Local-First & SQLite | Persistance sans dépendance à un serveur cloud, fonctionnement hors-ligne instantané. |
-| **Méthodologie** | `replica-skill` | Cycle complet en 11 étapes (Recon, Architect, Design, Build, Test, Sweep, Diff). |
+| **Stockage Local** | JSON Local-First (écriture atomique) | Persistance sans dépendance à un serveur cloud, fonctionnement hors-ligne instantané. |
 
 ---
 
@@ -87,19 +85,13 @@ flutter analyze
 
 # Lancer la suite de tests unitaires et de widgets
 flutter test
-
-# Valider la parité des fonctionnalités (Script Python autonome inclus)
-python replica/parity.py replica/features.csv
 ```
 
 ---
 
 ## ⚖️ Conformité Clean-Room
 
-Ce projet a été développé selon les principes stricts du *clean-room reverse-engineering* :
-- Aucun code source propriétaire ou binaire décompilé de Spotify n'a été utilisé.
-- Aucun logo, marque déposée ou asset sous copyright n'est inclus.
-- Conforme aux règles d'audit du script `sweep.py` du pack `replica-skill`.
+Ce projet a été développé de zéro sans code source propriétaire, binaire décompilé, logo ou asset sous copyright de Spotify.
 
 ---
 

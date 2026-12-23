@@ -28,11 +28,3 @@ jobs:
 
       - name: Run unit & widget tests
         run: flutter test
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-
-      - name: Validate Clean-Room Feature Parity
-        run: python replica/parity.py replica/features.csv
