@@ -19,6 +19,7 @@ dependencies:
   path: ^1.9.1
   intl: ^0.20.3
   cached_network_image: ^3.4.1
+  material_ui: ^1.14.0
 
 dev_dependencies:
   flutter_test:

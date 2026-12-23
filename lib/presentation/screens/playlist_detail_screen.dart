@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_colors.dart';
 import '../../domain/models/playlist.dart';
@@ -241,7 +241,7 @@ class PlaylistDetailScreen extends ConsumerWidget {
         ],
         const SizedBox(height: 12),
         Text(
-          '${pl.tracks.length} songs • ${_formatTotalDuration(pl.totalDuration)}',
+          '${pl.tracks.length} songs â€¢ ${_formatTotalDuration(pl.totalDuration)}',
           style: const TextStyle(color: AppColors.textMuted, fontSize: 13),
         ),
       ],
