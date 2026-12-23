@@ -38,23 +38,28 @@ class YoutubeAudioResolver {
     return manifest.audioOnly.withHighestBitrate();
   }
 
+  /// Extracts a YouTube VideoId directly from a Track's id or audioUrl when available
+  static VideoId? extractVideoId(Track track) {
+    if (track.id.startsWith('yt-')) {
+      try {
+        return VideoId(track.id.substring(3));
+      } catch (_) {}
+    }
+    if (track.audioUrl != null) {
+      try {
+        final idStr = VideoId.parseVideoId(track.audioUrl!);
+        if (idStr != null) {
+          return VideoId(idStr);
+        }
+      } catch (_) {}
+    }
+    return null;
+  }
+
   /// Resolves the preferred AudioOnlyStreamInfo for a track
   static Future<AudioOnlyStreamInfo?> resolvePreferredStreamInfo(Track track) async {
     try {
-      VideoId? videoId;
-      if (track.id.startsWith('yt-')) {
-        try {
-          videoId = VideoId(track.id.substring(3));
-        } catch (_) {}
-      }
-      if (videoId == null && track.audioUrl != null) {
-        try {
-          final idStr = VideoId.parseVideoId(track.audioUrl!);
-          if (idStr != null) {
-            videoId = VideoId(idStr);
-          }
-        } catch (_) {}
-      }
+      VideoId? videoId = extractVideoId(track);
       if (videoId == null) {
         final query = '${track.title} ${track.artist} audio';
         final searchResults = await _yt.search.search(query);
@@ -98,7 +103,7 @@ class YoutubeAudioResolver {
       for (final video in searchResults.take(15)) {
         tracks.add(
           Track(
-            id: video.id.value,
+            id: 'yt-${video.id.value}',
             title: video.title,
             artist: video.author,
             album: 'YouTube Music',
