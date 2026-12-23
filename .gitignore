@@ -48,3 +48,9 @@ app.*.map.json
 spoticlone_downloads/
 *.mp3
 
+# Local credentials & Android signing keys
+spoticlone_credentials.json
+android/key.properties
+*.jks
+*.keystore
+
