@@ -110,9 +110,9 @@ switch ($choice) {
         }
     }
     "4" {
-        Write-Host "Generation de l'APK Android en cours..." -ForegroundColor Cyan
-        & flutter build apk --debug
-        $apkPath = "$PSScriptRoot\build\app\outputs\flutter-apk\app-debug.apk"
+        Write-Host "Generation de l'APK Android Release en cours..." -ForegroundColor Cyan
+        & flutter build apk --release
+        $apkPath = "$PSScriptRoot\build\app\outputs\flutter-apk\app-release.apk"
         if (Test-Path $apkPath) {
             Write-Host "  [OK] Fichier APK autonome genere avec succes !" -ForegroundColor Green
             Write-Host "  Fichier : $apkPath" -ForegroundColor Cyan
