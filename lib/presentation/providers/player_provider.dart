@@ -18,6 +18,7 @@ class PlayerStateData {
   final RepeatMode repeatMode;
   final List<Track> queue;
   final int queueIndex;
+  final String? errorMessage;
 
   const PlayerStateData({
     this.currentTrack,
@@ -30,6 +31,7 @@ class PlayerStateData {
     this.repeatMode = RepeatMode.off,
     this.queue = const [],
     this.queueIndex = 0,
+    this.errorMessage,
   });
 
   PlayerStateData copyWith({
@@ -43,6 +45,8 @@ class PlayerStateData {
     RepeatMode? repeatMode,
     List<Track>? queue,
     int? queueIndex,
+    String? errorMessage,
+    bool clearError = false,
   }) {
     return PlayerStateData(
       currentTrack: currentTrack ?? this.currentTrack,
@@ -55,6 +59,7 @@ class PlayerStateData {
       repeatMode: repeatMode ?? this.repeatMode,
       queue: queue ?? this.queue,
       queueIndex: queueIndex ?? this.queueIndex,
+      errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
     );
   }
 }
@@ -118,6 +123,7 @@ class PlayerNotifier extends Notifier<PlayerStateData> {
       queueIndex: index >= 0 ? index : 0,
       position: Duration.zero,
       duration: track.duration,
+      clearError: true,
     );
 
     // Predictive pre-fetching: preload the next track in queue right away
@@ -126,7 +132,18 @@ class PlayerNotifier extends Notifier<PlayerStateData> {
       AudioPreloadService.preloadTrack(queue[nextIndex]);
     }
 
-    await _audioService.playTrack(track);
+    final started = await _audioService.playTrack(track);
+    if (!started) {
+      state = state.copyWith(
+        isPlaying: false,
+        isBuffering: false,
+        errorMessage: 'Impossible de lire "${track.title}".',
+      );
+    }
+  }
+
+  void clearError() {
+    state = state.copyWith(clearError: true);
   }
 
   Future<void> togglePlayPause() async {

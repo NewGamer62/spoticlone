@@ -95,7 +95,10 @@ class AudioPlayerService {
         }
       }
 
-      streamUrl ??= 'https://raw.githubusercontent.com/rafaelreis-hotmart/Audio-Sample-files/master/sample.mp3';
+      if (streamUrl == null || streamUrl.isEmpty) {
+        debugPrint('Unable to resolve audio stream for "${track.title}" (${track.id})');
+        return false;
+      }
 
       try {
         debugPrint('Streaming audio for "${track.title}" from URL: $streamUrl');

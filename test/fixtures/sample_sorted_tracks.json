@@ -1,0 +1,29 @@
+[
+  {
+    "title": "Sample Track One",
+    "artist": "Mock Artist A",
+    "uri": "spotify:track:mockTrackId00000000001",
+    "cover_url": "https://example.com/covers/sample1.jpg",
+    "hue": 0.5,
+    "sat": 0.2,
+    "val": 0.4
+  },
+  {
+    "title": "Sample Track Two",
+    "artist": "Mock Artist B, Mock Artist C",
+    "uri": "spotify:track:mockTrackId00000000002",
+    "cover_url": "https://example.com/covers/sample2.jpg",
+    "hue": 0.6,
+    "sat": 0.3,
+    "val": 0.5
+  },
+  {
+    "title": "Sample Track Three",
+    "artist": "Mock Artist D",
+    "uri": "spotify:track:mockTrackId00000000003",
+    "cover_url": "https://example.com/covers/sample3.jpg",
+    "hue": 0.7,
+    "sat": 0.4,
+    "val": 0.6
+  }
+]
