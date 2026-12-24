@@ -39,23 +39,7 @@ class LocalStorageService {
     }
   }
 
-  Future<Map<String, dynamic>> _readData() async {
-    try {
-      final file = await _getFile();
-      if (!await file.exists()) {
-        return {
-          'liked_track_ids': <String>[],
-          'downloaded_tracks': <String, dynamic>{},
-          'downloaded_tracks_metadata': <String, dynamic>{},
-          'liked_tracks_metadata': <String, dynamic>{},
-          'custom_playlists': <dynamic>[],
-          'history_track_ids': <String>[],
-        };
-      }
-      final content = await file.readAsString();
-      return jsonDecode(content) as Map<String, dynamic>;
-    } catch (e) {
-      return {
+  Map<String, dynamic> _emptyData() => {
         'liked_track_ids': <String>[],
         'downloaded_tracks': <String, dynamic>{},
         'downloaded_tracks_metadata': <String, dynamic>{},
@@ -63,12 +47,25 @@ class LocalStorageService {
         'custom_playlists': <dynamic>[],
         'history_track_ids': <String>[],
       };
+
+  Future<Map<String, dynamic>> _readData() async {
+    try {
+      final file = await _getFile();
+      if (!await file.exists()) return _emptyData();
+      final content = await file.readAsString();
+      return jsonDecode(content) as Map<String, dynamic>;
+    } catch (_) {
+      return _emptyData();
     }
   }
 
   Future<void> _writeData(Map<String, dynamic> data) async {
-    final file = await _getFile();
-    await _atomicWriteJson(file, data);
+    try {
+      final file = await _getFile();
+      await _atomicWriteJson(file, data);
+    } catch (e, st) {
+      debugPrint('[LocalStorageService] Failed to resolve storage path: $e\n$st');
+    }
   }
 
   Future<void> _mutateData(void Function(Map<String, dynamic> data) mutator) {
@@ -109,53 +106,39 @@ class LocalStorageService {
     });
   }
 
-  Future<Map<String, Track>> loadDownloadedTracksMetadata() async {
+  Future<Map<String, Track>> _loadTracksMetadata(String key) async {
     final data = await _readData();
-    final map = data['downloaded_tracks_metadata'] as Map<String, dynamic>? ?? {};
-    final result = <String, Track>{};
-    for (final entry in map.entries) {
-      if (entry.value is Map<String, dynamic>) {
-        result[entry.key] = Track.fromJson(entry.value as Map<String, dynamic>);
-      }
-    }
-    return result;
+    final map = data[key] as Map<String, dynamic>? ?? {};
+    return {
+      for (final entry in map.entries)
+        if (entry.value is Map<String, dynamic>)
+          entry.key: Track.fromJson(entry.value as Map<String, dynamic>),
+    };
   }
 
-  Future<void> saveDownloadedTrackMetadata(Track track, {bool remove = false}) async {
+  Future<void> _saveTrackMetadata(String key, Track track, {bool remove = false}) async {
     await _mutateData((data) {
-      final map = Map<String, dynamic>.from(data['downloaded_tracks_metadata'] as Map<String, dynamic>? ?? {});
+      final map = Map<String, dynamic>.from(data[key] as Map<String, dynamic>? ?? {});
       if (remove) {
         map.remove(track.id);
       } else {
         map[track.id] = track.toJson();
       }
-      data['downloaded_tracks_metadata'] = map;
+      data[key] = map;
     });
   }
 
-  Future<Map<String, Track>> loadLikedTracksMetadata() async {
-    final data = await _readData();
-    final map = data['liked_tracks_metadata'] as Map<String, dynamic>? ?? {};
-    final result = <String, Track>{};
-    for (final entry in map.entries) {
-      if (entry.value is Map<String, dynamic>) {
-        result[entry.key] = Track.fromJson(entry.value as Map<String, dynamic>);
-      }
-    }
-    return result;
-  }
+  Future<Map<String, Track>> loadDownloadedTracksMetadata() =>
+      _loadTracksMetadata('downloaded_tracks_metadata');
 
-  Future<void> saveLikedTrackMetadata(Track track, {bool remove = false}) async {
-    await _mutateData((data) {
-      final map = Map<String, dynamic>.from(data['liked_tracks_metadata'] as Map<String, dynamic>? ?? {});
-      if (remove) {
-        map.remove(track.id);
-      } else {
-        map[track.id] = track.toJson();
-      }
-      data['liked_tracks_metadata'] = map;
-    });
-  }
+  Future<void> saveDownloadedTrackMetadata(Track track, {bool remove = false}) =>
+      _saveTrackMetadata('downloaded_tracks_metadata', track, remove: remove);
+
+  Future<Map<String, Track>> loadLikedTracksMetadata() =>
+      _loadTracksMetadata('liked_tracks_metadata');
+
+  Future<void> saveLikedTrackMetadata(Track track, {bool remove = false}) =>
+      _saveTrackMetadata('liked_tracks_metadata', track, remove: remove);
 
   Future<List<Playlist>> loadPlaylists() async {
     final data = await _readData();
@@ -212,11 +195,15 @@ class LocalStorageService {
 
   Future<void> saveSpotifyCredentials(String clientId, String clientSecret) async {
     await _withWriteLock(() async {
-      final credFile = await _getCredentialsFile();
-      await _atomicWriteJson(credFile, {
-        'spotify_client_id': clientId.trim(),
-        'spotify_client_secret': clientSecret.trim(),
-      });
+      try {
+        final credFile = await _getCredentialsFile();
+        await _atomicWriteJson(credFile, {
+          'spotify_client_id': clientId.trim(),
+          'spotify_client_secret': clientSecret.trim(),
+        });
+      } catch (e, st) {
+        debugPrint('[LocalStorageService] Failed to save credentials: $e\n$st');
+      }
     });
   }
 
