@@ -241,7 +241,7 @@ class PlaylistDetailScreen extends ConsumerWidget {
         ],
         const SizedBox(height: 12),
         Text(
-          '${pl.tracks.length} songs â€¢ ${_formatTotalDuration(pl.totalDuration)}',
+          '${pl.tracks.length} songs • ${_formatTotalDuration(pl.totalDuration)}',
           style: const TextStyle(color: AppColors.textMuted, fontSize: 13),
         ),
       ],

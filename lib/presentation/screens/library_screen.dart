@@ -105,7 +105,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    'Collez le lien de votre playlist publique depuis Spotify, YouTube / YouTube Music ou Deezer. DÃ©tection 100% automatique et sans inscription.',
+                    'Collez le lien de votre playlist publique depuis Spotify, YouTube / YouTube Music ou Deezer. Détection 100% automatique et sans inscription.',
                     style: TextStyle(color: AppColors.textMuted, fontSize: 13),
                   ),
                   Container(
@@ -123,7 +123,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                         SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            'Note : L\'import 1-clic Spotify sans clÃ©s API est limitÃ© Ã  100 titres par les serveurs de Spotify. Pour des playlists plus grandes (> 100 titres), renseignez vos clÃ©s API Spotify Developer ci-dessous, ou importez depuis Deezer, YouTube ou un fichier JSON.',
+                            'Note : L\'import 1-clic Spotify sans clés API est limité à 100 titres par les serveurs de Spotify. Pour des playlists plus grandes (> 100 titres), renseignez vos clés API Spotify Developer ci-dessous, ou importez depuis Deezer, YouTube ou un fichier JSON.',
                             style: TextStyle(color: AppColors.textMuted, fontSize: 11.5, height: 1.3),
                           ),
                         ),
@@ -159,7 +159,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                             color: AppColors.textMuted,
                           ),
                           const Text(
-                            'Options avancÃ©es (ClÃ©s API Spotify Developer)',
+                            'Options avancées (Clés API Spotify Developer)',
                             style: TextStyle(color: AppColors.textMuted, fontSize: 12),
                           ),
                         ],
@@ -254,7 +254,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                           ref.read(navigationProvider.notifier).openPlaylist(importedPl);
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
-                              content: Text('Playlist "${importedPl.title}" importÃ©e (${importedPl.tracks.length} titres) !'),
+                              content: Text('Playlist "${importedPl.title}" importée (${importedPl.tracks.length} titres) !'),
                               backgroundColor: AppColors.surfaceHighlight,
                             ),
                           );
@@ -334,145 +334,49 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
               child: Row(
                 children: [
-                  // Liked Songs Tile
                   Expanded(
-                    child: Material(
-                      color: Colors.transparent,
-                      child: InkWell(
-                        onTap: () {
-                          final likedPlaylist = Playlist(
-                            id: 'pl-liked',
-                            title: 'Liked Songs',
-                            description: 'Your personal collection of saved favorite tracks.',
-                            coverUrl: 'https://images.unsplash.com/photo-1518609878373-06d740f60d8b?w=600&auto=format&fit=crop&q=80',
-                            tracks: likedTracks,
-                            isCustom: false,
-                            createdAt: DateTime.now(),
-                          );
-                          ref.read(navigationProvider.notifier).openPlaylist(likedPlaylist);
-                        },
-                        borderRadius: BorderRadius.circular(8),
-                        child: Container(
-                          padding: const EdgeInsets.all(16),
-                          decoration: BoxDecoration(
-                            gradient: const LinearGradient(
-                              colors: [Color(0xFF450AF5), Color(0xFF8E8EE5)],
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                            ),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Row(
-                            children: [
-                              Container(
-                                width: 44,
-                                height: 44,
-                                decoration: const BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: Colors.white,
-                                ),
-                                child: const Icon(Icons.favorite, color: Color(0xFF450AF5), size: 24),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    const Text(
-                                      'Liked Songs',
-                                      style: TextStyle(
-                                        color: Colors.white,
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: 16,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      '${likedTracks.length} songs',
-                                      style: TextStyle(
-                                        color: Colors.white.withValues(alpha: 0.8),
-                                        fontSize: 12,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
+                    child: _PinnedCollectionCard(
+                      title: 'Liked Songs',
+                      subtitle: '${likedTracks.length} songs',
+                      icon: Icons.favorite,
+                      iconColor: const Color(0xFF450AF5),
+                      iconSize: 24,
+                      gradientColors: const [Color(0xFF450AF5), Color(0xFF8E8EE5)],
+                      onTap: () {
+                        final likedPlaylist = Playlist(
+                          id: 'pl-liked',
+                          title: 'Liked Songs',
+                          description: 'Your personal collection of saved favorite tracks.',
+                          coverUrl: 'https://images.unsplash.com/photo-1518609878373-06d740f60d8b?w=600&auto=format&fit=crop&q=80',
+                          tracks: likedTracks,
+                          isCustom: false,
+                          createdAt: DateTime.now(),
+                        );
+                        ref.read(navigationProvider.notifier).openPlaylist(likedPlaylist);
+                      },
                     ),
                   ),
                   const SizedBox(width: 12),
-
-                  // Downloaded (Offline) Tile
                   Expanded(
-                    child: Material(
-                      color: Colors.transparent,
-                      child: InkWell(
-                        onTap: () {
-                          final downloaded = library.downloadedTracks;
-                          final downloadedPlaylist = Playlist(
-                            id: 'pl-downloaded',
-                            title: 'Downloaded Songs',
-                            description: 'Saved on device for 100% offline listening without internet.',
-                            coverUrl: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=600&auto=format&fit=crop&q=80',
-                            tracks: downloaded,
-                            isCustom: false,
-                            createdAt: DateTime.now(),
-                          );
-                          ref.read(navigationProvider.notifier).openPlaylist(downloadedPlaylist);
-                        },
-                        borderRadius: BorderRadius.circular(8),
-                        child: Container(
-                          padding: const EdgeInsets.all(16),
-                          decoration: BoxDecoration(
-                            gradient: const LinearGradient(
-                              colors: [Color(0xFF006450), Color(0xFF1DB954)],
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                            ),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Row(
-                            children: [
-                              Container(
-                                width: 44,
-                                height: 44,
-                                decoration: const BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: Colors.white,
-                                ),
-                                child: const Icon(Icons.arrow_circle_down, color: Color(0xFF006450), size: 26),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    const Text(
-                                      'Downloaded',
-                                      style: TextStyle(
-                                        color: Colors.white,
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: 16,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      '${library.downloadedTracks.length} offline',
-                                      style: TextStyle(
-                                        color: Colors.white.withValues(alpha: 0.8),
-                                        fontSize: 12,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
+                    child: _PinnedCollectionCard(
+                      title: 'Downloaded',
+                      subtitle: '${library.downloadedTracks.length} offline',
+                      icon: Icons.arrow_circle_down,
+                      iconColor: const Color(0xFF006450),
+                      iconSize: 26,
+                      gradientColors: const [Color(0xFF006450), Color(0xFF1DB954)],
+                      onTap: () {
+                        final downloadedPlaylist = Playlist(
+                          id: 'pl-downloaded',
+                          title: 'Downloaded Songs',
+                          description: 'Saved on device for 100% offline listening without internet.',
+                          coverUrl: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=600&auto=format&fit=crop&q=80',
+                          tracks: library.downloadedTracks,
+                          isCustom: false,
+                          createdAt: DateTime.now(),
+                        );
+                        ref.read(navigationProvider.notifier).openPlaylist(downloadedPlaylist);
+                      },
                     ),
                   ),
                 ],
@@ -513,7 +417,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                       ),
                     ),
                     subtitle: Text(
-                      'Playlist â€¢ ${pl.tracks.length} tracks',
+                      'Playlist • ${pl.tracks.length} tracks',
                       style: const TextStyle(color: AppColors.textMuted, fontSize: 13),
                     ),
                     trailing: pl.isCustom
@@ -536,6 +440,85 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
 
           const SliverToBoxAdapter(child: SizedBox(height: 100)),
         ],
+      ),
+    );
+  }
+}
+
+class _PinnedCollectionCard extends StatelessWidget {
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  final Color iconColor;
+  final double iconSize;
+  final List<Color> gradientColors;
+  final VoidCallback onTap;
+
+  const _PinnedCollectionCard({
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+    required this.iconColor,
+    required this.iconSize,
+    required this.gradientColors,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(8),
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: gradientColors,
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Colors.white,
+                ),
+                child: Icon(icon, color: iconColor, size: iconSize),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.8),
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
