@@ -157,10 +157,15 @@ class LibraryNotifier extends Notifier<LibraryState> {
   bool isDownloaded(String trackId) => state.downloadedPaths.containsKey(trackId);
   bool isDownloading(String trackId) => state.downloadingTrackIds.contains(trackId);
 
+  Future<void> _updatePlaylists(List<Playlist> updatedPlaylists) async {
+    state = state.copyWith(playlists: updatedPlaylists);
+    final customOnly = updatedPlaylists.where((p) => p.isCustom).toList();
+    await _storage.saveCustomPlaylists(customOnly);
+  }
+
   Future<void> toggleDownload(Track track) async {
     final trackId = track.id;
     if (isDownloaded(trackId)) {
-      // Remove download
       final path = state.downloadedPaths[trackId];
       if (path != null) {
         await DownloadService.deleteDownloadedTrack(path);
@@ -173,30 +178,31 @@ class LibraryNotifier extends Notifier<LibraryState> {
       );
       await _storage.saveDownloadedTrackPath(trackId, null);
       await _storage.saveDownloadedTrackMetadata(track, remove: true);
-    } else {
-      // Start download
-      state = state.copyWith(downloadingTrackIds: {...state.downloadingTrackIds, trackId});
-      final downloadedPath = await DownloadService.downloadTrack(track);
-
-      final updatedDownloading = Set<String>.from(state.downloadingTrackIds)..remove(trackId);
-      if (downloadedPath != null) {
-        final updatedMap = Map<String, String>.from(state.downloadedPaths)..[trackId] = downloadedPath;
-        final updatedTrack = track.copyWith(
-          localFilePath: downloadedPath,
-          isDownloaded: true,
-        );
-        final updatedMeta = Map<String, Track>.from(state.downloadedMetadata)..[trackId] = updatedTrack;
-        state = state.copyWith(
-          downloadedPaths: updatedMap,
-          downloadedMetadata: updatedMeta,
-          downloadingTrackIds: updatedDownloading,
-        );
-        await _storage.saveDownloadedTrackPath(trackId, downloadedPath);
-        await _storage.saveDownloadedTrackMetadata(updatedTrack);
-      } else {
-        state = state.copyWith(downloadingTrackIds: updatedDownloading);
-      }
+      return;
     }
+
+    state = state.copyWith(downloadingTrackIds: {...state.downloadingTrackIds, trackId});
+    final downloadedPath = await DownloadService.downloadTrack(track);
+    final updatedDownloading = Set<String>.from(state.downloadingTrackIds)..remove(trackId);
+
+    if (downloadedPath == null) {
+      state = state.copyWith(downloadingTrackIds: updatedDownloading);
+      return;
+    }
+
+    final updatedMap = Map<String, String>.from(state.downloadedPaths)..[trackId] = downloadedPath;
+    final updatedTrack = track.copyWith(
+      localFilePath: downloadedPath,
+      isDownloaded: true,
+    );
+    final updatedMeta = Map<String, Track>.from(state.downloadedMetadata)..[trackId] = updatedTrack;
+    state = state.copyWith(
+      downloadedPaths: updatedMap,
+      downloadedMetadata: updatedMeta,
+      downloadingTrackIds: updatedDownloading,
+    );
+    await _storage.saveDownloadedTrackPath(trackId, downloadedPath);
+    await _storage.saveDownloadedTrackMetadata(updatedTrack);
   }
 
   Future<void> createPlaylist(String title, String description) async {
@@ -210,38 +216,28 @@ class LibraryNotifier extends Notifier<LibraryState> {
       createdAt: DateTime.now(),
     );
 
-    final updatedPlaylists = [...state.playlists, newPlaylist];
-    state = state.copyWith(playlists: updatedPlaylists);
-    final customOnly = updatedPlaylists.where((p) => p.isCustom).toList();
-    await _storage.saveCustomPlaylists(customOnly);
+    await _updatePlaylists([...state.playlists, newPlaylist]);
   }
 
   Future<void> addTrackToPlaylist(String playlistId, Track track) async {
     final updatedPlaylists = state.playlists.map((pl) {
-      if (pl.id == playlistId) {
-        if (pl.tracks.any((t) => t.id == track.id)) return pl;
-        return pl.copyWith(tracks: [...pl.tracks, track]);
+      if (pl.id != playlistId || pl.tracks.any((t) => t.id == track.id)) {
+        return pl;
       }
-      return pl;
+      return pl.copyWith(tracks: [...pl.tracks, track]);
     }).toList();
 
-    state = state.copyWith(playlists: updatedPlaylists);
-    final customOnly = updatedPlaylists.where((p) => p.isCustom).toList();
-    await _storage.saveCustomPlaylists(customOnly);
+    await _updatePlaylists(updatedPlaylists);
   }
 
   Future<void> removeTrackFromPlaylist(String playlistId, String trackId) async {
     final updatedPlaylists = state.playlists.map((pl) {
-      if (pl.id == playlistId) {
-        final updatedTracks = pl.tracks.where((t) => t.id != trackId).toList();
-        return pl.copyWith(tracks: updatedTracks);
-      }
-      return pl;
+      if (pl.id != playlistId) return pl;
+      final updatedTracks = pl.tracks.where((t) => t.id != trackId).toList();
+      return pl.copyWith(tracks: updatedTracks);
     }).toList();
 
-    state = state.copyWith(playlists: updatedPlaylists);
-    final customOnly = updatedPlaylists.where((p) => p.isCustom).toList();
-    await _storage.saveCustomPlaylists(customOnly);
+    await _updatePlaylists(updatedPlaylists);
   }
 
   Future<String> exportPlaylistsAsJson() async {
@@ -255,15 +251,13 @@ class LibraryNotifier extends Notifier<LibraryState> {
     for (final newPl in imported) {
       final index = updatedPlaylists.indexWhere((p) => p.id == newPl.id);
       if (index >= 0) {
-        updatedPlaylists[index] = newPl; // Update existing
+        updatedPlaylists[index] = newPl;
       } else {
-        updatedPlaylists.add(newPl); // Append if new
+        updatedPlaylists.add(newPl);
       }
     }
 
-    state = state.copyWith(playlists: updatedPlaylists);
-    final customOnly = updatedPlaylists.where((p) => p.isCustom).toList();
-    await _storage.saveCustomPlaylists(customOnly);
+    await _updatePlaylists(updatedPlaylists);
   }
 
   Future<Map<String, String>> getSpotifyCredentials() async {
@@ -312,16 +306,11 @@ class LibraryNotifier extends Notifier<LibraryState> {
 
   Future<Playlist> _saveImportedPlaylist(Playlist playlist) async {
     final existingIndex = state.playlists.indexWhere((p) => p.id == playlist.id);
-    List<Playlist> updated;
-    if (existingIndex >= 0) {
-      updated = List<Playlist>.from(state.playlists)..[existingIndex] = playlist;
-    } else {
-      updated = [...state.playlists, playlist];
-    }
+    final updated = existingIndex >= 0
+        ? (List<Playlist>.from(state.playlists)..[existingIndex] = playlist)
+        : [...state.playlists, playlist];
 
-    state = state.copyWith(playlists: updated);
-    final customOnly = updated.where((p) => p.isCustom).toList();
-    await _storage.saveCustomPlaylists(customOnly);
+    await _updatePlaylists(updated);
     return playlist;
   }
 

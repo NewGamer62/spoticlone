@@ -135,7 +135,7 @@ class SettingsScreen extends ConsumerWidget {
           const ListTile(
             contentPadding: EdgeInsets.zero,
             title: Text('Architecture', style: TextStyle(color: AppColors.text)),
-            subtitle: Text('Flutter Native Windows & Android â€¢ Local-First Storage â€¢ Open Stream Engine', style: TextStyle(color: AppColors.textMuted)),
+            subtitle: Text('Flutter Native Windows & Android • Local-First Storage • Open Stream Engine', style: TextStyle(color: AppColors.textMuted)),
           ),
         ],
       ),
