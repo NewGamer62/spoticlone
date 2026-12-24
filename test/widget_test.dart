@@ -1,3 +1,5 @@
+import 'dart:io';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -5,6 +7,9 @@ import 'package:spoticlone/domain/models/lyrics_line.dart';
 import 'package:spoticlone/domain/models/track.dart';
 import 'package:spoticlone/domain/models/playlist.dart';
 import 'package:spoticlone/main.dart';
+import 'package:spoticlone/presentation/providers/library_provider.dart';
+import 'package:spoticlone/presentation/providers/navigation_provider.dart';
+import 'package:spoticlone/presentation/screens/library_screen.dart';
 
 void main() {
   test('LyricsLine parser parses standard LRC format correctly', () {
@@ -107,5 +112,97 @@ void main() {
 
     await tester.pump();
     expect(find.text('SpotiClone'), findsOneWidget);
+  });
+
+  testWidgets('LibraryScreen renders pinned cards and opens Liked Songs on tap', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1280, 800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const MaterialApp(
+          home: Scaffold(body: LibraryScreen()),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('Your Library'), findsOneWidget);
+    expect(find.text('Liked Songs'), findsOneWidget);
+    expect(find.text('Downloaded'), findsOneWidget);
+
+    await tester.tap(find.text('Liked Songs'));
+    await tester.pump();
+
+    final navState = container.read(navigationProvider);
+    expect(navState.selectedPlaylist?.id, equals('pl-liked'));
+  });
+
+  test('LibraryNotifier create/add/remove playlist tracks persist cleanly on disk', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    final tempDir = Directory.systemTemp.createTempSync('spoticlone_test_');
+    const channel = MethodChannel('plugins.flutter.io/path_provider');
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
+      channel,
+      (call) async => tempDir.path,
+    );
+    addTearDown(() {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, null);
+      if (tempDir.existsSync()) {
+        tempDir.deleteSync(recursive: true);
+      }
+    });
+
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+
+    final notifier = container.read(libraryProvider.notifier);
+    while (container.read(libraryProvider).isLoading) {
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+    }
+    await notifier.createPlaylist('Test Mix', 'Test Description');
+
+    final created = container.read(libraryProvider).playlists.last;
+    expect(created.title, equals('Test Mix'));
+    expect(created.tracks, isEmpty);
+
+    const sampleTrack = Track(
+      id: 'trk-verify-1',
+      title: 'Verify Track',
+      artist: 'Verify Artist',
+      album: 'Verify Album',
+      duration: Duration(seconds: 200),
+      coverUrl: '',
+    );
+
+    await notifier.addTrackToPlaylist(created.id, sampleTrack);
+    expect(
+      container.read(libraryProvider).playlists.firstWhere((p) => p.id == created.id).tracks.length,
+      equals(1),
+    );
+
+    // Adding the same track again should be a no-op
+    await notifier.addTrackToPlaylist(created.id, sampleTrack);
+    expect(
+      container.read(libraryProvider).playlists.firstWhere((p) => p.id == created.id).tracks.length,
+      equals(1),
+    );
+
+    await notifier.removeTrackFromPlaylist(created.id, sampleTrack.id);
+    expect(
+      container.read(libraryProvider).playlists.firstWhere((p) => p.id == created.id).tracks,
+      isEmpty,
+    );
+
+    // Verify atomic persistence wrote valid JSON without leaving .tmp behind
+    expect(File('${tempDir.path}/spoticlone_data.json').existsSync(), isTrue);
+    expect(File('${tempDir.path}/spoticlone_data.json.tmp').existsSync(), isFalse);
   });
 }
